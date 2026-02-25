@@ -1,0 +1,11 @@
+.env
+.env.*
+*.log
+logs/
+vendor/
+node_modules/
+.vscode/
+.idea/
+*.sql
+*.zip
+*.bak
