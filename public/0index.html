@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Assistant (Public)</title>
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <link rel="stylesheet" href="./assets/css/app.css">
+  <link rel="stylesheet" href="./assets/css/chat.css">
+</head>
+
+<body class="bg-light">
+
+<div class="container-fluid py-4">
+  <div class="row g-3">
+
+    <!-- SIDEBAR -->
+    <div class="col-sm-4">
+      <div class="card shadow-sm h-100">
+        <div class="card-body">
+
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5 class="m-0">Assistant</h5>
+            <!-- Zone liens login/privé -->
+            <div id="topLinks" class="d-flex gap-2"></div>
+          </div>
+
+          <!-- Domaine -->
+          <div class="mb-3">
+            <label class="form-label small fw-semibold">Domaine</label>
+            <select id="domaineSelect" class="form-select form-select-sm">
+              <option value="">Choisir un domaine…</option>
+            </select>
+          </div>
+
+          <!-- Bouton nouvelle conversation -->
+          <div class="d-grid mb-3">
+            <button id="reset" type="button" class="btn btn-outline-primary btn-sm">
+              Nouvelle conversation
+            </button>
+          </div>
+
+          <!-- Liste conversations -->
+          <div>
+            <div class="small fw-semibold mb-2">Conversations</div>
+            <div id="convList" class="list-group list-group-flush small sidebar-conversations"></div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- CHAT AREA -->
+    <div class="col-sm-8">
+      <div class="card shadow-sm h-100">
+        <div class="card-body d-flex flex-column">
+
+          <!-- Title -->
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <h6 id="convTitle" class="m-0">Nouvelle conversation</h6>
+          </div>
+
+          <!-- Messages -->
+          <div id="chat" class="chat-box flex-grow-1 mb-3"></div>
+
+          <!-- Input -->
+          <div class="input-group">
+            <input id="msg" class="form-control" placeholder="Écrivez votre message..." />
+            <button id="send" class="btn btn-success">Envoyer</button>
+          </div>
+
+          <div class="small text-muted mt-2">
+            Session anonyme (stockée dans votre navigateur).
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- JS (public = même chemins que ton fichier actuel) -->
+<script src="./assets/js/app.js"></script>
+<script src="./assets/js/utils/escape.js"></script>
+<script src="./assets/js/chat/chat-session.js"></script>
+<script src="./assets/js/chat/chat-api.js"></script>
+<script src="./assets/js/chat/chat-ui.js"></script>
+<script src="./assets/js/chat/chat-main.js"></script>
+
+<!-- Petit helper : afficher Login ou Chat privé -->
+<script>
+  // base = /Open-Ai2026/ton_projet (sans hardcoder)
+  function getBaseUrl() {
+    let p = window.location.pathname;
+    p = p.replace(/\/public\/.*/i, "");
+    p = p.replace(/\/$/, "");
+    return p;
+  }
+  const BASE = getBaseUrl();
+
+  (async () => {
+    const el = document.getElementById("topLinks");
+    if (!el) return;
+
+    try {
+      const res = await fetch(BASE + "/api/auth/me.php", { credentials: "include" });
+      const data = await res.json();
+
+      if (data && data.user) {
+        el.innerHTML = `
+          <a class="btn btn-sm btn-outline-primary" href="${BASE}/private/">Chat privé</a>
+          <a class="btn btn-sm btn-outline-secondary" href="${BASE}/create_users.html">Admin</a>
+        `;
+      } else {
+        el.innerHTML = `
+          <a class="btn btn-sm btn-outline-secondary" href="${BASE}/login.html">Login</a>
+        `;
+      }
+    } catch (e) {
+      el.innerHTML = `<a class="btn btn-sm btn-outline-secondary" href="${BASE}/login.html">Login</a>`;
+    }
+  })();
+</script>
+
+</body>
+</html>

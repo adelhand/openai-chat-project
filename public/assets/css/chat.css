@@ -1,0 +1,44 @@
+/* ===== CHAT LAYOUT ===== */
+
+.chat-box {
+  background: #ffffff;
+  border: 1px solid #e5e5e5;
+  border-radius: 8px;
+  padding: 15px;
+  overflow-y: auto;
+  height: 420px;
+}
+
+/* Sidebar scroll */
+.sidebar-conversations {
+  max-height: 350px;
+  overflow-y: auto;
+}
+
+/* ===== BUBBLES ===== */
+
+.chat-bubble {
+  padding: 8px 12px;
+  border-radius: 16px;
+  margin-bottom: 8px;
+  max-width: 75%;
+  font-size: 0.9rem;
+}
+
+.chat-bubble.user {
+  background-color: #0d6efd;
+  color: white;
+  margin-left: auto;
+}
+
+.chat-bubble.assistant {
+  background-color: #f1f1f1;
+  color: #333;
+  margin-right: auto;
+}
+
+/* Typing indicator */
+.chat-typing {
+  font-size: 0.85rem;
+  color: #777;
+}

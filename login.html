@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Login</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <style>
+    body { background:#f6f7fb; }
+    .card { border:0; border-radius:14px; }
+    .muted { color:#6c757d; font-size:0.9rem; }
+    .brand { font-weight:700; letter-spacing:.2px; }
+  </style>
+</head>
+
+<body>
+  <div class="container py-5">
+    <div class="row justify-content-center">
+      <div class="col-12 col-md-6 col-lg-5">
+
+        <div class="mb-3 text-center">
+          <div class="brand h4 mb-1">Assistant</div>
+          <div class="muted">Connexion (V2)</div>
+        </div>
+
+        <div class="card shadow-sm">
+          <div class="card-body p-4">
+
+            <div id="alert" class="alert alert-danger d-none" role="alert"></div>
+
+            <form id="loginForm" autocomplete="on">
+              <div class="mb-3">
+                <label class="form-label">Email</label>
+                <input id="email" type="email" class="form-control" placeholder="admin@local.dev" required>
+              </div>
+
+              <div class="mb-3">
+                <label class="form-label">Mot de passe</label>
+                <input id="password" type="password" class="form-control" placeholder="••••••••" required>
+              </div>
+
+              <!-- remember_me affiché mais non utilisé pour l'instant -->
+              <div class="form-check mb-3">
+                <input id="remember" class="form-check-input" type="checkbox">
+                <label class="form-check-label" for="remember">Rester connecté (V2.1 plus tard)</label>
+              </div>
+
+              <button id="btnLogin" type="submit" class="btn btn-primary w-100">
+                Se connecter
+              </button>
+
+              <div class="mt-3 muted text-center">
+                <span id="baseInfo"></span>
+              </div>
+            </form>
+
+          </div>
+        </div>
+
+        <div class="text-center mt-3">
+          <a id="goChat" class="btn btn-link" href="#">Aller au chat</a>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+<script>
+  // Calcule automatiquement le "base path" du projet
+  function getBaseUrl() {
+    // ex: /OPENAI_2026/chat_V22_xxx/login.html  => /OPENAI_2026/chat_V22_xxx
+    // ex: /OPENAI_2026/chat_V22_xxx/public/    => /OPENAI_2026/chat_V22_xxx
+    let p = window.location.pathname;
+
+    // si on est dans /public/, on remonte à la racine projet
+    p = p.replace(/\/public\/.*/i, '');
+
+    // si on est sur login/create_user, on remonte au dossier
+    p = p.replace(/\/(login|create_user)\.html$/i, '');
+
+    // trim trailing slash
+    p = p.replace(/\/$/, '');
+    return p;
+  }
+
+  const BASE = getBaseUrl();
+  const API  = (path) => BASE + path;
+
+  document.getElementById('baseInfo').textContent = "Base détectée : " + BASE;
+  document.getElementById('goChat').href = BASE + "/public/";
+
+  const alertBox = document.getElementById('alert');
+  const btnLogin = document.getElementById('btnLogin');
+
+  function showError(msg) {
+    alertBox.textContent = msg;
+    alertBox.classList.remove('d-none');
+  }
+  function clearError() {
+    alertBox.classList.add('d-none');
+    alertBox.textContent = '';
+  }
+
+  async function me() {
+    const res = await fetch(API('/api/auth/me.php'), { credentials: 'include' });
+    return res.json();
+  }
+
+  // Si déjà connecté, rediriger direct vers le chat
+  (async () => {
+    try {
+      const data = await me();
+      if (data && data.user) {
+        window.location.href = BASE + "/public/";
+      }
+    } catch (e) {
+      // silence
+    }
+  })();
+
+  document.getElementById('loginForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    clearError();
+
+    const email = document.getElementById('email').value.trim();
+    const password = document.getElementById('password').value;
+
+    if (!email || !password) {
+      showError("Email et mot de passe requis.");
+      return;
+    }
+
+    btnLogin.disabled = true;
+    btnLogin.textContent = "Connexion...";
+
+    try {
+      const res = await fetch(API('/api/auth/login.php'), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({ email, password })
+      });
+
+      const raw = await res.text();
+      let data;
+      try { data = JSON.parse(raw); }
+      catch { throw new Error("Réponse serveur non JSON (vérifie l’URL)."); }
+
+      if (!res.ok || !data.ok) {
+        showError(data && data.error ? data.error : "Connexion impossible.");
+        return;
+      }
+
+      // OK -> chat
+      window.location.href = BASE + "/public/";
+    } catch (err) {
+      showError(err.message || "Erreur réseau.");
+    } finally {
+      btnLogin.disabled = false;
+      btnLogin.textContent = "Se connecter";
+    }
+  });
+</script>
+</body>
+</html>
